@@ -1,0 +1,10 @@
+{
+  "archetype": "flow",
+  "canvas": {"w": 1280, "h": 640},
+  "title": "App code and source tables go in, every gap comes out with its figure",
+  "items": [
+    {"label": "App code, source tables", "detail": "what the app needs, what the data holds", "icon": "database"},
+    {"label": "/discovery", "detail": "one command in your coding agent", "icon": "search"},
+    {"label": "Every gap, with a figure", "detail": "before any table is designed", "icon": "chart", "accent": true}
+  ]
+}

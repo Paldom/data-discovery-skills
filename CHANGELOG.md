@@ -7,6 +7,14 @@ versioning: [SemVer](https://semver.org) on the plugin manifest
 
 ## [Unreleased]
 
+### Added
+- `assets/social-preview.png`, the repository's link preview, compiled from a spec in the
+  same theme as the README's demo. Uploading it is a manual step in the repository settings.
+
+### Changed
+- README: opens with a one-line flow, draws "How it works" as a Mermaid diagram and shows
+  the measurements as tables.
+
 ## [0.1.0] - 2026-12-07
 
 ### Added
