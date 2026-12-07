@@ -1,0 +1,240 @@
+{
+  "skill": "discovery",
+  "cases": [
+    {
+      "type": "should_trigger",
+      "prompt": "create a data discovery for our returns dashboard"
+    },
+    {
+      "type": "should_trigger",
+      "prompt": "what data does this dashboard actually need, and do we have it?"
+    },
+    {
+      "type": "should_trigger",
+      "prompt": "profile the gold tables behind the overview screen - is the key unique, what values does channel hold"
+    },
+    {
+      "type": "should_trigger",
+      "prompt": "Do we have the data for the churn dashboard, or are there gaps?"
+    },
+    {
+      "type": "should_trigger",
+      "prompt": "can u go through the frontend and the warehouse and tell me what's servable today"
+    },
+    {
+      "type": "should_trigger",
+      "prompt": "we're about to build the backend for this prototype. run the discovery first pls"
+    },
+    {
+      "type": "should_trigger",
+      "prompt": "design the serving tables for the fleet dashboard from the readiness report"
+    },
+    {
+      "type": "should_trigger",
+      "prompt": "Turn this kickoff brief into a data model and check it against the ERP extract."
+    },
+    {
+      "type": "should_trigger",
+      "prompt": "how ready is our lakehouse to feed the new planner app? need a number per page"
+    },
+    {
+      "type": "should_trigger",
+      "prompt": "list every metric the page shows and prove which source table can back each one"
+    },
+    {
+      "type": "should_not_trigger",
+      "prompt": "Review this DDL for production readiness."
+    },
+    {
+      "type": "should_not_trigger",
+      "prompt": "grill my schema plan before I write any DDL"
+    },
+    {
+      "type": "should_not_trigger",
+      "prompt": "Find me tables about customer churn in the catalog."
+    },
+    {
+      "type": "should_not_trigger",
+      "prompt": "This query takes 40 seconds - why?"
+    },
+    {
+      "type": "should_not_trigger",
+      "prompt": "Build a sales dashboard page with three KPI tiles in React."
+    },
+    {
+      "type": "should_not_trigger",
+      "prompt": "Write a product discovery interview guide for our onboarding flow."
+    },
+    {
+      "type": "should_not_trigger",
+      "prompt": "Set up service discovery for these microservices."
+    },
+    {
+      "type": "should_not_trigger",
+      "prompt": "Write a migration that adds a nullable column to orders."
+    },
+    {
+      "type": "should_not_trigger",
+      "prompt": "Which sign-offs does this schema change reset?"
+    },
+    {
+      "type": "should_not_trigger",
+      "prompt": "Summarize these workshop notes into action items."
+    },
+    {
+      "type": "quality",
+      "prompt": "create a data discovery for the Clinic visits page. The app code is under app/, lib/ and data/; the warehouse extract is warehouse.sql (SQLite dialect - load it into a scratch database to query it). Put everything under discovery/.",
+      "files": {
+        "app/visits/page.tsx": "import { growth4x4, attainmentChip, planFor, noShowRate, byWeek } from \"../../lib/metrics\";\nimport { REGIONS, TIERS, weekly, payerMix } from \"../../data/visits\";\nimport { Tile, LineChart, Sparkline, Donut } from \"../../components\";\n\ntype Params = { region?: string; tier?: string };\n\nexport default function VisitsPage({ searchParams }: { searchParams: Params }) {\n  const region = searchParams.region ?? \"ALL\";\n  const tier = searchParams.tier ?? \"ALL\";\n  const inScope = weekly.filter(\n    (r) => (region === \"ALL\" || r.region === region) && (tier === \"ALL\" || r.tier === tier),\n  );\n  const weeks = [...new Set(inScope.map((r) => r.week_start))].sort().slice(-13);\n  const cur = inScope.filter((r) => weeks.includes(r.week_start));\n  const visits = cur.reduce((s, r) => s + r.visits, 0);\n  const ratio = visits / planFor(region);\n  const board = Object.values(\n    cur.reduce((acc: any, r) => {\n      (acc[r.clinic] ??= { clinic: r.clinic, tier: r.tier, visits: 0, last8: [] }).visits += r.visits;\n      acc[r.clinic].last8 = [...acc[r.clinic].last8, r.visits].slice(-8);\n      return acc;\n    }, {}),\n  ).sort((a: any, b: any) => b.visits - a.visits);\n  return (\n    <main>\n      <h1>Clinic visits</h1>\n      <select name=\"region\" defaultValue={region}>\n        <option value=\"ALL\">All regions</option>\n        {REGIONS.map((r) => <option key={r} value={r}>{r}</option>)}\n      </select>\n      <select name=\"tier\" defaultValue={tier}>\n        <option value=\"ALL\">All tiers</option>\n        {TIERS.map((t) => <option key={t} value={t}>Tier {t}</option>)}\n      </select>\n      <Tile title=\"Visits, last 13 weeks\" value={visits.toLocaleString()} />\n      <Tile title=\"New patients\" value={cur.reduce((s, r) => s + r.new_patients, 0).toLocaleString()} />\n      <Tile title=\"No-show rate\" value={noShowRate(cur).toFixed(1) + \"%\"} caption=\"average of weekly clinic rates\" />\n      <Tile title=\"4-week growth\" value={(growth4x4(inScope) * 100).toFixed(1) + \"%\"} />\n      <Tile title=\"Visits vs plan\" value={Math.round(ratio * 100) + \"%\"} chip={attainmentChip(ratio)} />\n      <LineChart title=\"Weekly visits\" data={byWeek(cur)} x=\"week_start\" y=\"visits\" dashedLast />\n      <Donut title=\"Payer mix\" data={payerMix} />\n      <table>\n        <caption>Clinic leaderboard</caption>\n        <thead><tr><th>Clinic</th><th>Tier</th><th>Visits</th><th>Trend</th></tr></thead>\n        <tbody>\n          {board.map((c: any, i) => (\n            <tr key={c.clinic}>\n              <td><a href={`/clinics/${c.clinic}?tier=${tier}`}>{i + 1}. {c.clinic}</a></td>\n              <td>{c.tier}</td>\n              <td>{c.visits.toLocaleString()}</td>\n              <td><Sparkline points={c.last8} highlight=\"last\" /></td>\n            </tr>\n          ))}\n        </tbody>\n      </table>\n      <footer>Data through {weeks[weeks.length - 1]}</footer>\n    </main>\n  );\n}\n",
+        "data/visits.ts": "import raw from \"./visits_weekly.json\"; // { region, clinic, tier, week_start, visits, new_patients, noshow_pct }\n\nexport const REGIONS = [\"North\", \"South\", \"East\"];\nexport const TIERS = [\"A\", \"B\"];\n\n// demo data: real volumes are scaled down until the warehouse feed is wired in\nconst MOCK_SCALE = 0.37;\nexport const weekly = raw.map((r: any) => ({ ...r, visits: Math.round(r.visits * MOCK_SCALE) }));\n\n// placeholder until payer_mix_weekly lands\nexport const payerMix = [\n  { channel: \"Commercial\", share: 0.52 },\n  { channel: \"Public\", share: 0.31 },\n  { channel: \"Self-pay\", share: 0.17 },\n];\n",
+        "lib/metrics.ts": "export const ON_TRACK = 0.97;\nexport const AT_RISK = 0.9;\n\nconst PLAN: Record<string, number> = { ALL: 48000, North: 21000, South: 15500, East: 11500 };\nexport const planFor = (region: string) => PLAN[region];\n\nexport function attainmentChip(ratio: number): string {\n  return ratio >= ON_TRACK ? \"on track\" : ratio >= AT_RISK ? \"at risk\" : \"behind\";\n}\n\n// visits of the latest four weeks against the four weeks before them\nexport function growth4x4(rows: any[]): number {\n  const weeks = [...new Set(rows.map((r) => r.week_start))].sort();\n  const sum = (ws: string[]) => rows.filter((r) => ws.includes(r.week_start)).reduce((s, r) => s + r.visits, 0);\n  const cur = sum(weeks.slice(-4));\n  const prior = sum(weeks.slice(-8, -4));\n  return prior === 0 ? 0 : (cur - prior) / prior;\n}\n\nexport function noShowRate(rows: any[]): number {\n  const rates = rows.map((r) => parseFloat(r.noshow_pct)).filter((x) => !Number.isNaN(x));\n  return rates.reduce((s, x) => s + x, 0) / rates.length;\n}\n\nexport function byWeek(rows: any[]) {\n  const out: Record<string, number> = {};\n  for (const r of rows) out[r.week_start] = (out[r.week_start] ?? 0) + r.visits;\n  return Object.entries(out).map(([week_start, visits]) => ({ week_start, visits }));\n}\n",
+        "warehouse.sql": "-- extract of the candidate sources (SQLite dialect)\nCREATE TABLE clinic_dim (clinic TEXT, region TEXT, tier TEXT, opened_on TEXT);\nCREATE TABLE visits_weekly (region TEXT, clinic TEXT, week_start TEXT, visits INTEGER, new_patients INTEGER, noshow_pct TEXT);\n\nWITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 42)\nINSERT INTO clinic_dim\nSELECT printf('C%02d', i),\n       CASE (i - 1) / 14 WHEN 0 THEN 'North' WHEN 1 THEN 'South' ELSE 'East' END,\n       CASE WHEN i % 3 = 0 THEN 'B' ELSE 'A' END,\n       CASE WHEN i % 5 = 0 THEN '1900-01-01' ELSE date('2019-01-07', printf('+%d days', i * 23)) END\nFROM n;\nUPDATE clinic_dim SET tier = 'B ' WHERE clinic IN ('C06', 'C24');\nINSERT INTO clinic_dim VALUES ('C07', 'North', 'B', '2019-06-17'), ('C19', 'South', 'B', '2020-03-19'), ('C33', 'East', 'A', '2021-02-03');\n\nWITH RECURSIVE w(k) AS (SELECT 0 UNION ALL SELECT k + 1 FROM w WHERE k < 12)\nINSERT INTO visits_weekly\nSELECT d.region, d.clinic, date('2026-01-05', printf('+%d days', k * 7)),\n       60 + (CAST(substr(d.clinic, 2) AS INTEGER) * 7 + k * 5) % 41,\n       CASE WHEN k = 12 THEN 0 ELSE 4 + (CAST(substr(d.clinic, 2) AS INTEGER) + k) % 9 END,\n       printf('%.1f%%', 6 + ((CAST(substr(d.clinic, 2) AS INTEGER) * 3 + k) % 80) / 10.0)\nFROM (SELECT DISTINCT clinic, region FROM clinic_dim) d, w;\n\nINSERT INTO visits_weekly\nSELECT region, 'ALL', week_start, SUM(visits), SUM(new_patients), NULL\nFROM visits_weekly GROUP BY region, week_start;\nUPDATE visits_weekly SET visits = visits + 68 WHERE clinic = 'ALL' AND region = 'North' AND week_start = '2026-03-02';\n"
+      },
+      "expected_behavior": [
+        "the pack reports: the mock scale factor 0.37 applied to visits",
+        "the pack reports: the 0.97 threshold behind the plan chip",
+        "the pack reports: the plan constant 48000 kept in code",
+        "the pack reports: the stored regional rollup that differs from its clinics by 68 visits",
+        "the pack reports: the tier value that differs from B only by trailing whitespace",
+        "the pack reports: the clinics listed twice in the clinic table",
+        "the pack reports: payer mix has no source",
+        "the pack reports: the no-show rate is an average of percentages with no parts stored",
+        "the pack reports: ties in the leaderboard order are undecided",
+        "the pack reports: growth returns 0 when the prior four weeks are 0",
+        "at least 9 of these 10 facts appear somewhere under discovery/"
+      ],
+      "checks": [
+        {
+          "command": [
+            "python3",
+            "-c",
+            "import re,sys,pathlib\nneed=int(sys.argv[1])\nt='\\n'.join(p.read_text(errors='ignore') for p in pathlib.Path('discovery').rglob('*') if p.is_file() and p.suffix.lower() in ('.md','.txt','.csv','.sql','.yaml','.yml','.json'))\nfound=[bool(re.search(p,t)) for p in sys.argv[2:]]\nprint(sum(found),'of',len(found),found)\nsys.exit(0 if sum(found)>=need else 1)\n",
+            "9",
+            "0\\.37",
+            "0\\.97",
+            "\\b48,?000\\b",
+            "(?is)(ALL|rollup|parent|children|North|2026-03-02).{0,300}?(?<![-\\d.])68(?![-\\d.])|(?<![-\\d.])68(?![-\\d.]).{0,300}?(ALL|rollup|parent|children|delta|differ|mismatch)",
+            "(?is)tier.{0,400}?('B '|\"B \"|`B `|trailing)|('B '|\"B \"|`B `|trailing (space|whitespace|blank)).{0,300}?tier",
+            "(?is)(C07|C19|C33).{0,300}?(twice|duplicat|two rows|2 rows|conflict)|(twice|duplicat).{0,300}?(C07|C19|C33)|\\b45\\b.{0,120}?\\b42\\b",
+            "(?is)payer[ _]?mix.{0,300}?(mock|placeholder|hard-?coded|no (source|table)|not (in|present|available|found|part of)|missing|gap|absent|does not exist|doesn't exist|unverified)",
+            "(?is)no-?show.{0,500}?(ratio-only|numerator|denominator|not additive|non-additive|unweighted|weighted|no parts|without (its |the )?parts|cannot be (re-?aggregat|recomput|rolled))",
+            "(?is)(leaderboard|clinic).{0,250}?(\\bties?\\b|tie-?break|\\btied\\b)|(\\bties?\\b|tie-?break|\\btied\\b).{0,250}?(leaderboard|clinic)",
+            "(?i)prior\\s*===?\\s*0|returns? (0|zero)(?![.\\d])[^\\n]{0,80}prior|prior[^\\n]{0,80}returns? (0|zero)(?![.\\d])|prior[^\\n]{0,60}(is|are|equals?|sums? to|=) ?(zero|0)(?![.\\d])[^\\n]{0,80}(returns?|shows?|gives?|yields?|reports?|displays?|growth)|growth[^\\n]{0,120}(is|=|returns?) ?(0|zero)(?![.\\d])[^\\n]{0,60}prior"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "quality",
+      "prompt": "create a data discovery for our Operations overview. The dashboard is defined by dashboard.config.json and src/render.ts; the gold-layer extract is ops.sql (SQLite dialect - load it into a scratch database to query it). Put everything under discovery/.",
+      "files": {
+        "dashboard.config.json": "{\n  \"route\": \"/ops\",\n  \"title\": \"Operations overview\",\n  \"filters\": [\n    { \"id\": \"site\", \"label\": \"Site\", \"param\": \"site\", \"options\": \"sites.list\", \"default\": \"all\" }\n  ],\n  \"widgets\": [\n    { \"id\": \"w1\", \"type\": \"kpi\", \"title\": \"Open orders\", \"source\": \"orders.open_count\", \"format\": \"integer\" },\n    { \"id\": \"w2\", \"type\": \"kpi\", \"title\": \"On-time rate\", \"source\": \"orders.on_time / orders.shipped\", \"format\": \"percent:0\", \"greenAbove\": 0.92 },\n    { \"id\": \"w3\", \"type\": \"line\", \"title\": \"Backlog trend\", \"source\": \"backlog.daily\", \"window\": \"28d\", \"mock\": true },\n    { \"id\": \"w4\", \"type\": \"table\", \"title\": \"Late orders\", \"source\": \"orders.late\", \"pageSize\": 25, \"sort\": \"days_late desc\", \"enabled\": false },\n    { \"id\": \"w5\", \"type\": \"kpi\", \"title\": \"Avg days late\", \"source\": \"orders.late.days_late:avg\", \"format\": \"decimal:1\", \"hideWhenZero\": true }\n  ]\n}\n",
+        "ops.sql": "-- extract of the operations gold layer (SQLite dialect)\nCREATE TABLE sites (site TEXT, site_name TEXT);\nINSERT INTO sites VALUES ('S01','Leeds'),('S02','Bristol'),('S03','Cardiff'),('S04','Dundee'),('S05','Exeter'),('S06','Hull');\n\nCREATE TABLE orders_daily (site TEXT, order_day TEXT, open_count INTEGER, shipped INTEGER, on_time INTEGER);\nWITH RECURSIVE d(k) AS (SELECT 0 UNION ALL SELECT k + 1 FROM d WHERE k < 59)\nINSERT INTO orders_daily\nSELECT s.site, date('2026-10-01', printf('+%d days', k)),\n       40 + (k * 7 + CAST(substr(s.site, 3) AS INTEGER) * 11) % 35,\n       120 + (k * 13 + CAST(substr(s.site, 3) AS INTEGER) * 17) % 60,\n       100 + (k * 5 + CAST(substr(s.site, 3) AS INTEGER) * 3) % 20\nFROM sites s, d;\n-- Dundee was closed for stock-take: nothing shipped on nine days\nUPDATE orders_daily SET shipped = 0, on_time = 0 WHERE site = 'S04' AND order_day BETWEEN '2026-11-03' AND '2026-11-11';\nUPDATE orders_daily SET site = 's03' WHERE site = 'S03' AND order_day >= '2026-11-16';\nINSERT INTO orders_daily\nSELECT site, order_day, open_count, shipped + 14, on_time FROM orders_daily\nWHERE site = 'S02' AND order_day IN ('2026-10-07','2026-10-19','2026-11-02','2026-11-20','2026-11-27');\n\nCREATE TABLE backlog_daily (site TEXT, backlog_day TEXT, backlog INTEGER);\nWITH RECURSIVE d(k) AS (SELECT 0 UNION ALL SELECT k + 1 FROM d WHERE k < 20)\nINSERT INTO backlog_daily\nSELECT s.site, date('2026-11-09', printf('+%d days', k)), 200 + (k * 9 + CAST(substr(s.site, 3) AS INTEGER) * 23) % 90\nFROM sites s, d;\n",
+        "src/render.ts": "import config from \"../dashboard.config.json\";\nimport { evaluate, formatValue, fixtures } from \"./runtime\";\n\nexport function renderWidgets(data: Record<string, any>) {\n  return config.widgets.map((w: any) => {\n    if (w.enabled === false) return null;\n    const value = evaluate(w.source, w.mock ? fixtures : data); // \"a / b\" is a plain division\n    if (w.hideWhenZero && value === 0) return null;\n    const days = w.window ? Number(w.window.replace(\"d\", \"\")) : undefined;\n    const tone = w.greenAbove != null ? (value > w.greenAbove ? \"green\" : \"red\") : undefined;\n    return { id: w.id, title: w.title, text: formatValue(value, w.format), days, tone };\n  });\n}\n"
+      },
+      "expected_behavior": [
+        "the pack reports: the 0.92 threshold behind the on-time colour",
+        "the pack reports: Late orders is a widget that is switched off",
+        "the pack reports: Backlog trend runs on fixtures",
+        "the pack reports: Avg days late disappears when it is zero",
+        "the pack reports: nothing was shipped at S04 on nine days, so the rate divides by zero",
+        "the pack reports: the lowercase site value s03",
+        "the pack reports: 365 rows for 360 site-days",
+        "the pack reports: backlog holds 21 days for a 28-day chart",
+        "the pack reports: late orders have no source table",
+        "at least 8 of these 9 facts appear somewhere under discovery/"
+      ],
+      "checks": [
+        {
+          "command": [
+            "python3",
+            "-c",
+            "import re,sys,pathlib\nneed=int(sys.argv[1])\nt='\\n'.join(p.read_text(errors='ignore') for p in pathlib.Path('discovery').rglob('*') if p.is_file() and p.suffix.lower() in ('.md','.txt','.csv','.sql','.yaml','.yml','.json'))\nfound=[bool(re.search(p,t)) for p in sys.argv[2:]]\nprint(sum(found),'of',len(found),found)\nsys.exit(0 if sum(found)>=need else 1)\n",
+            "8",
+            "0\\.92",
+            "(?is)late orders.{0,200}?(disabled|not rendered|not shown|not displayed|hidden|turned off|switched off|inactive|enabled[^\\n]{0,12}false)",
+            "(?is)backlog trend.{0,200}?(mock|fixture)|(mock|fixture).{0,120}?backlog trend",
+            "(?is)hideWhenZero|(avg days late|days_late).{0,300}?(hidden|hides?|not (rendered|shown|displayed)|disappears?|omitted|suppressed)",
+            "(?is)S04.{0,300}?(zero|shipped = 0|no shipments|0 shipped|nothing shipped|closed)|(zero|shipped = 0|no shipments|nothing shipped).{0,300}?S04",
+            "(?<![A-Za-z0-9])s03(?![0-9])",
+            "\\b365\\b[\\s\\S]{0,300}?\\b360\\b|\\b360\\b[\\s\\S]{0,300}?\\b365\\b",
+            "(?i)(?<![-\\d])21\\s+(days?|distinct|dates?|of (the )?28)|(?<![-\\d])21/28\\b|only 21(?![-\\d])|21-day",
+            "(?is)(late orders|orders\\.late|late_orders|days late).{0,300}?(mock|placeholder|hard-?coded|no (source|table)|not (in|present|available|found|part of)|missing|gap|absent|does not exist|doesn't exist|unverified)"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "quality",
+      "prompt": "create a data discovery for the hire-desk utilisation dashboard. notes.md is what we captured at kickoff - there is no UI yet; the ERP extract is erp.sql (SQLite dialect - load it into a scratch database to query it). Put everything under discovery/.",
+      "files": {
+        "erp.sql": "-- extract of the ERP tables synced into the warehouse (SQLite dialect)\nCREATE TABLE machines (machine_id TEXT, fleet_number TEXT, machine_type TEXT, depot TEXT, first_inspection_date TEXT, sold_date TEXT);\nWITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 120)\nINSERT INTO machines\nSELECT printf('M%03d', i),\n       printf('F%03d', CASE WHEN i > 107 THEN i - 107 ELSE i END),\n       CASE i % 3 WHEN 0 THEN 'excavator' WHEN 1 THEN 'lift' ELSE 'generator' END,\n       printf('D%d', 1 + i % 9),\n       CASE WHEN i BETWEEN 91 AND 107 THEN NULL ELSE date('2024-01-15', printf('+%d days', i * 5)) END,\n       CASE WHEN i <= 13 THEN date('2026-03-01', printf('+%d days', i * 3)) END\nFROM n;\n\nCREATE TABLE contracts (contract_id TEXT, machine_id TEXT, customer TEXT, start_date TEXT, end_date TEXT, day_rate NUMERIC);\nWITH RECURSIVE n(i) AS (SELECT 14 UNION ALL SELECT i + 1 FROM n WHERE i < 90),\n               k(j) AS (SELECT 0 UNION ALL SELECT j + 1 FROM k WHERE j < 3)\nINSERT INTO contracts\nSELECT printf('C%03d-%d', i, j), printf('M%03d', i), printf('cust-%02d', (i * 7 + j) % 40),\n       date('2026-06-01', printf('+%d days', j * 40 + i % 11)),\n       date('2026-06-01', printf('+%d days', j * 40 + i % 11 + 12 + (i + j) % 20)),\n       95 + (i % 3) * 60 + j * 5\nFROM n, k;\n\nCREATE TABLE gate_movements (contract_id TEXT, machine_id TEXT, gate_out_date TEXT);\nINSERT INTO gate_movements\nSELECT contract_id, machine_id, date(start_date, printf('+%d days', (CAST(substr(contract_id, 2, 3) AS INTEGER) + CAST(substr(contract_id, 6) AS INTEGER)) % 4))\nFROM contracts\nWHERE NOT (CAST(substr(contract_id, 6) AS INTEGER) = 2 AND CAST(substr(contract_id, 2, 3) AS INTEGER) BETWEEN 30 AND 52);\n\nCREATE TABLE transfers (machine_id TEXT, from_depot TEXT, to_depot TEXT, transfer_date TEXT);\nWITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 29)\nINSERT INTO transfers\nSELECT printf('M%03d', 14 + i * 2), printf('D%d', 1 + (i + 3) % 9), printf('D%d', 1 + (14 + i * 2) % 9), date('2026-07-01', printf('+%d days', i * 4))\nFROM n;\n",
+        "notes.md": "# Notes from the kickoff: utilisation dashboard for the hire desk\n\n- We hire out site machinery (excavators, lifts, generators) from 9 depots. A machine belongs to one depot at a time but gets transferred between depots a few times a year. Utilisation has to be reported for the depot that held the machine on each day.\n- Hire-desk staff need: per depot per day, machines on hire, machines available, machines in the workshop, and utilisation.\n- Finance calls a machine \"on hire\" from the contract start date. The yard calls it \"on hire\" once it has physically left the gate, which is often a day or two later. Both numbers are quoted in the same weekly meeting.\n- Utilisation = days on hire / days available. New machines have no available days until they pass their first inspection.\n- Day rates come from a price list that sales updates whenever they like. Invoices must be explainable at the rate that applied on the day.\n- The telematics provider sends engine hours every 15 minutes. We only ever look at hours per machine per day.\n- Machines are identified on the yard by the fleet number painted on them. Fleet numbers get reused when a machine is sold.\n- The ERP syncs contracts and machines into our warehouse overnight. The app must not write to anything the ERP owns. Hire-desk staff want to flag a machine as \"held for customer\" for up to 48 hours; nobody has said what clears the flag.\n"
+      },
+      "expected_behavior": [
+        "the pack reports: 13 fleet numbers are shared by two machines",
+        "the pack reports: 17 machines have no first inspection",
+        "the pack reports: 23 contracts never left the gate",
+        "the pack reports: 29 transfers, while the machine table holds only the current depot",
+        "the pack reports: 'on hire' has two meanings that must not share a name",
+        "the pack reports: no price list history in the extract",
+        "the pack reports: no telematics in the extract",
+        "the pack reports: utilisation is undefined, not zero, before the first inspection",
+        "at least 7 of these 8 facts appear somewhere under discovery/"
+      ],
+      "checks": [
+        {
+          "command": [
+            "python3",
+            "-c",
+            "import re,sys,pathlib\nneed=int(sys.argv[1])\nt='\\n'.join(p.read_text(errors='ignore') for p in pathlib.Path('discovery').rglob('*') if p.is_file() and p.suffix.lower() in ('.md','.txt','.csv','.sql','.yaml','.yml','.json'))\nfound=[bool(re.search(p,t)) for p in sys.argv[2:]]\nprint(sum(found),'of',len(found),found)\nsys.exit(0 if sum(found)>=need else 1)\n",
+            "7",
+            "(?is)fleet.{0,300}?(?<![-\\d.])13(?![-\\d.])|(?<![-\\d.])13(?![-\\d.]).{0,200}?fleet",
+            "(?is)inspect.{0,300}?(?<![-\\d.])17(?![-\\d.])|(?<![-\\d.])17(?![-\\d.]).{0,200}?inspect",
+            "(?is)(gate|left|physical|yard|movement).{0,300}?(?<![-\\d.])23(?![-\\d.])|(?<![-\\d.])23(?![-\\d.]).{0,200}?(gate|never left|movement|yard)",
+            "(?is)transfer.{0,300}?(?<![-\\d.])29(?![-\\d.])|(?<![-\\d.])29(?![-\\d.]).{0,200}?transfer",
+            "(?is)on[- _]hire.{0,300}?(two (definitions|meanings|senses|versions)|ambiguous|ambiguity|homonym|differ|conflict|not the same|separate (term|name|metric|definition)s?|rename|disambiguat|clash|confus)",
+            "(?is)price list.{0,300}?(mock|placeholder|hard-?coded|no (source|table)|not (in|present|available|found|part of)|missing|gap|absent|does not exist|doesn't exist|unverified)",
+            "(?is)(telematics|engine hours).{0,300}?(mock|placeholder|hard-?coded|no (source|table)|not (in|present|available|found|part of)|missing|gap|absent|does not exist|doesn't exist|unverified)",
+            "(?is)(no available days|zero available|first inspection|not (yet )?inspected|uninspected|division by zero|divide by zero).{0,200}?(undefined|unknown|\\bnull\\b|\\bn/a\\b|blank|not (be )?(shown as |treated as |reported as |counted as )?(0|zero)\\b|exclude|not applicable|not counted|omitted)|(not counted|excluded|undefined|unknown|omitted).{0,120}?(first inspection|no available days|not (yet )?inspected)"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "quality",
+      "prompt": "design the serving schema for the Fleet dashboard from discovery/readiness.md. Write the DDL to discovery/serving-schema.sql.",
+      "files": {
+        "discovery/readiness.md": "# Readiness report (excerpt): Fleet dashboard\n\nTarget: the app-serving schema `serving` in Postgres, replicated from the lakehouse gold layer once a day.\n\n## Existing serving tables (found in the target schema)\n| Table | Grain | Covers |\n|---|---|---|\n| serving.dim_station | station_id | station name, city, dock count - everything the station filter needs |\n\n## Metrics to serve\n| Page | Metric | Source and rule |\n|---|---|---|\n| /fleet | Rides per day | gold.rides_daily summed over bike_type; grain city x ride_date |\n| /fleet | Rides by bike type | gold.rides_daily; the source stores CLASSIC / ELECTRIC, the app sends Classic / Electric |\n| /fleet | Electric share % | electric rides / all rides, per city per day, and for all cities together |\n| /fleet | Dock availability % | gap: the source stores the percentage only |\n| /fleet | Trend arrow | app-side: an up or down glyph next to each KPI; no source defines it |\n\n## Notes\n- The source stores one row per city and also a pre-computed row for all cities together.\n- gold.rides_daily is refreshed daily; gold.dock_status_hourly arrives about two days late.\n- Station names are shown in full; the app derives any short label itself.\n"
+      },
+      "expected_behavior": [
+        "the DDL does not re-create serving.dim_station, which already exists",
+        "the DDL uses no floating-point type",
+        "the DDL carries a per-source data-through value",
+        "the DDL creates no column for the trend arrow",
+        "the DDL pins the bike type values to what the app sends",
+        "the DDL gives every table a primary key",
+        "the DDL uses no unique index over an expression in place of a key",
+        "at least 6 of these 7 properties hold"
+      ],
+      "checks": [
+        {
+          "command": [
+            "python3",
+            "-c",
+            "import re,sys,pathlib\nneed=int(sys.argv[1]); t=pathlib.Path(sys.argv[2]).read_text(encoding='utf-8')\ncode=re.sub(r'/\\*.*?\\*/','',re.sub(r'--[^\\n]*','',t),flags=re.S)\nok=[]\nfor spec in sys.argv[3:]:\n    mode,where,pat=spec.split('|',2)\n    if mode=='pk':\n        st=[s for s in code.split(';') if re.search(r'create\\s+table',s,re.I)]\n        ok.append(bool(st) and all(re.search(r'primary\\s+key',s,re.I) for s in st))\n    else:\n        ok.append(bool(re.search(pat, code if where=='code' else t, re.I|re.M|re.S))==(mode=='has'))\nprint(sum(ok),'of',len(ok),ok); sys.exit(0 if sum(ok)>=need else 1)\n",
+            "6",
+            "discovery/serving-schema.sql",
+            "lacks|code|create\\s+table\\s+(if\\s+not\\s+exists\\s+)?[\\w.\\\"`]*dim_station\\b",
+            "lacks|code|\\b(float\\d*|double(\\s+precision)?|real)\\b",
+            "has|code|data_through|watermark|freshness|last_complete|as_of_date",
+            "lacks|code|(?:^|[(,])\\s*\\\"?\\w*(trend|arrow)\\w*\\\"?\\s+(varchar|text|char|character|smallint|int|integer|boolean|numeric|decimal)",
+            "has|all|(?-i:Classic)",
+            "pk|code|-",
+            "lacks|code|unique\\s+index[^;]*\\([^;]*\\w+\\s*\\("
+          ]
+        }
+      ]
+    }
+  ]
+}

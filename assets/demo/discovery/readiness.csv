@@ -1,0 +1,16 @@
+page,metric,status,flags
+/visits,Region filter,direct,
+/visits,Tier filter,rename-cast,casing;duplicate-keys
+/visits,"Visits, last 13 weeks",aggregate-join,duplicate-keys;casing
+/visits,New patients,aggregate-join,partial-period;duplicate-keys
+/visits,No-show rate,derive,duplicate-keys
+/visits,4-week growth,derive,duplicate-keys
+/visits,Visits vs plan,gap,
+/visits,Attainment chip,gap,
+/visits,Weekly visits,aggregate-join,duplicate-keys;casing
+/visits,Payer mix,gap,
+/visits,Leaderboard visits,aggregate-join,duplicate-keys
+/visits,Leaderboard rank,derive,duplicate-keys
+/visits,Leaderboard tier,rename-cast,casing;duplicate-keys
+/visits,Trend sparkline,derive,duplicate-keys
+/visits,Data through,aggregate-join,partial-period

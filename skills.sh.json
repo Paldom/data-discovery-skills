@@ -1,0 +1,13 @@
+{
+  "$schema": "https://skills.sh/schemas/skills.sh.schema.json",
+  "notGrouped": "bottom",
+  "groupings": [
+    {
+      "title": "Data discovery",
+      "description": "Know what your app needs, what your tables really hold, and where the two do not meet - before anyone designs a schema.",
+      "skills": [
+        "discovery"
+      ]
+    }
+  ]
+}

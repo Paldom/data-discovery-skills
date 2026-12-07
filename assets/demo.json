@@ -1,0 +1,11 @@
+{
+  "title": "discovery skill on a sample clinic dashboard",
+  "cols": 72,
+  "rows": 18,
+  "steps": [
+    {"claude": "~/clinic-app"},
+    {"prompt": "/discovery create a data discovery for the Clinic visits page", "mark": "ask"},
+    {"tool": "Bash(sqlite3 -readonly wh.db < profile_clinic_dim.sql)", "out": ["row_count  distinct_keys", "**45         42**"], "mark": "evidence"},
+    {"say": "Wrote `discovery/`: readiness 50.7%. **Schema-contract risk: High.** `clinic_dim` has 45 rows for 42 keys, and summing `visits_weekly` doubles every headline (87,378 vs 43,655).", "mark": "answer"}
+  ]
+}

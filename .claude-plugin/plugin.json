@@ -1,0 +1,11 @@
+{
+  "name": "data-discovery-skills",
+  "description": "One command for a complete data discovery: what an app's UI needs, what the source tables prove, and how ready the data is - written as a pack of files before anyone designs a schema.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Paldom",
+    "url": "https://github.com/Paldom"
+  },
+  "homepage": "https://github.com/Paldom/data-discovery-skills",
+  "license": "MIT"
+}

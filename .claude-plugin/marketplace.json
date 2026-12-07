@@ -1,0 +1,15 @@
+{
+  "name": "data-discovery-skills",
+  "owner": {
+    "name": "Paldom",
+    "url": "https://github.com/Paldom"
+  },
+  "plugins": [
+    {
+      "name": "data-discovery-skills",
+      "source": ".",
+      "description": "One command for a complete data discovery: what an app's UI needs, what the source tables prove, and how ready the data is - written as a pack of files before anyone designs a schema.",
+      "category": "development"
+    }
+  ]
+}
