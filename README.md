@@ -6,17 +6,15 @@
 
 **Before any schema exists, one command in your coding agent records what your app needs, what the tables hold and where they do not meet.**
 
-[What you get](#what-you-get) · [Quick start](#quick-start) · [The pack](#the-pack) · [What was measured](#what-was-measured) · [Limitations](#limitations)
+[What you get](#what-you-get) · [Quick start](#quick-start) · [The pack](#the-pack) · [How it works](#how-it-works) · [What was measured](#what-was-measured) · [Limitations](#limitations)
 
 [![CI](https://github.com/Paldom/data-discovery-skills/actions/workflows/ci.yml/badge.svg)](https://github.com/Paldom/data-discovery-skills/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![skills.sh](https://skills.sh/b/Paldom/data-discovery-skills)](https://skills.sh/Paldom/data-discovery-skills)
 
-<p align="center">
-  <img src="assets/overview.png" alt="App code and source tables go into /discovery; a UI spec, evidence, a readiness report and, on request, serving tables come out" width="100%"/>
-</p>
+> 📂 **App code and source tables** → 🔎 **`discovery`** → 🚦 **every gap, with its figure** → 🧱 **serving tables, when you ask**
 
-`discovery` is an [Agent Skill](https://agentskills.io) for teams about to build a dashboard or app backend on tables they did not create. It reads the app code, queries the sources read-only and records every gap with a figure from a query that ran; in [measured runs](#what-was-measured) it passed 20 of 20, and the same one-line request without it passed 14 to 18. Install it below, then type `/discovery` in your agent.
+`discovery` is an [Agent Skill](https://agentskills.io) for teams building a dashboard or app backend on tables they did not create. It reads the app code, queries the sources read-only and records every gap with a figure from a query that ran; in [measured runs](#what-was-measured) it passed 20 of 20, and the same one-line request without it passed 14 to 18. Install it below, then type `/discovery`.
 
 ## What you get
 
@@ -65,7 +63,7 @@ The [skills CLI](https://skills.sh) detects the agents you have installed: Claud
 
 ## The pack
 
-What it writes under `discovery/`. One command runs phases 1 to 3 and stops; no table is designed until you ask for the schema phase. By the skill's rules, every cell is a figure from a query that ran or is marked `UNVERIFIED` with what is missing, and DDL goes to a file, never to a database.
+What it writes under `discovery/`:
 
 | File | Answers | Holds |
 | --- | --- | --- |
@@ -90,6 +88,22 @@ What the pack caught in the sample project ([all four files](assets/demo/discove
 | Skill | Ask it when | Invoke |
 | --- | --- | --- |
 | [discovery](skills/discovery/) | You are about to design tables for an app and want the facts first: every number the UI shows, what each source table proves, and which metrics cannot be served yet. | `/discovery create a data discovery for <page or app>` |
+
+## How it works
+
+```mermaid
+flowchart LR
+    accTitle: discovery turns app code and source tables into facts before any table is designed
+    accDescr: The app code becomes a UI spec and the source tables become evidence. The readiness report rates the spec against the evidence. Serving tables are designed only on request.
+    code(["App code or a brief"]) -- "1 spec" --> spec["ui-spec.md"]
+    src[("Source tables")] -- "2 profile, read-only" --> ev["evidence.md"]
+    spec -- "3 rate" --> ready["readiness.md"]:::focus
+    ev -- "3 rate" --> ready
+    ready -. "4 design, on request" .-> ddl(["serving-schema.sql"])
+    classDef focus fill:#FFE27A,stroke:#232F3E,color:#232F3E
+```
+
+The numbers on the arrows are the skill's phases. One command runs phases 1 to 3 and stops; no table is designed until you ask for the schema phase. By the skill's rules, every cell is a figure from a query that ran or is marked `UNVERIFIED` with what is missing, and DDL goes to a file, never to a database.
 
 ## From discovery to a reviewed schema
 
