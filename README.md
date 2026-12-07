@@ -21,7 +21,7 @@
 - 🔎 **Every number the UI shows, written down.** Formulas with their guards, thresholds, mock data flagged · [sample](assets/demo/discovery/ui-spec.md)
 - 🧪 **Proof of what the source tables hold.** Row counts against distinct keys, rollups reconciled · [sample](assets/demo/discovery/evidence.md)
 - 🚦 **The gaps, before any table exists.** Each metric rated from direct to gap · [sample](assets/demo/discovery/readiness.md)
-- 🧱 **Serving tables when you ask.** One grain per table, linted DDL
+- 🧱 **Serving tables when you ask.** `/discovery schema` writes them: one grain per table, linted DDL
 - 🚫 **No guesses.** A figure from a query that ran, or `UNVERIFIED`
 
 ## Quick start
@@ -97,8 +97,8 @@ flowchart LR
     accDescr: discovery specs the UI from the app code, profiles the source tables read-only, rates readiness from the two, and designs serving tables only on request.
     code(["App code"]) -- "1 spec" --> d["discovery"]:::focus
     src[("Source tables")] -- "2 profile, read-only" --> d
-    d --> spec(["ui-spec.md"])
-    d --> ev(["evidence.md"])
+    d -- "1" --> spec(["ui-spec.md"])
+    d -- "2" --> ev(["evidence.md"])
     d -- "3 rate" --> ready(["readiness.md"])
     d -. "4 design, on request" .-> ddl(["serving-schema.sql"])
     classDef focus fill:#FFE27A,stroke:#232F3E,color:#232F3E
