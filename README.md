@@ -94,16 +94,17 @@ What the pack caught in the sample project ([all four files](assets/demo/discove
 ```mermaid
 flowchart LR
     accTitle: discovery turns app code and source tables into facts before any table is designed
-    accDescr: The app code becomes a UI spec and the source tables become evidence. The readiness report rates the spec against the evidence. Serving tables are designed only on request.
-    code(["App code or a brief"]) -- "1 spec" --> spec["ui-spec.md"]
-    src[("Source tables")] -- "2 profile, read-only" --> ev["evidence.md"]
-    spec -- "3 rate" --> ready["readiness.md"]:::focus
-    ev -- "3 rate" --> ready
-    ready -. "4 design, on request" .-> ddl(["serving-schema.sql"])
+    accDescr: discovery specs the UI from the app code, profiles the source tables read-only, rates readiness from the two, and designs serving tables only on request.
+    code(["App code"]) -- "1 spec" --> d["discovery"]:::focus
+    src[("Source tables")] -- "2 profile, read-only" --> d
+    d --> spec(["ui-spec.md"])
+    d --> ev(["evidence.md"])
+    d -- "3 rate" --> ready(["readiness.md"])
+    d -. "4 design, on request" .-> ddl(["serving-schema.sql"])
     classDef focus fill:#FFE27A,stroke:#232F3E,color:#232F3E
 ```
 
-The numbers on the arrows are the skill's phases. One command runs phases 1 to 3 and stops; no table is designed until you ask for the schema phase. By the skill's rules, every cell is a figure from a query that ran or is marked `UNVERIFIED` with what is missing, and DDL goes to a file, never to a database.
+The numbers on the arrows are the skill's phases; with a brief and no UI, phase 1 writes `domain-model.md` instead. One command runs phases 1 to 3 and stops; no table is designed until you ask for the schema phase. By the skill's rules, every cell is a figure from a query that ran or is marked `UNVERIFIED` with what is missing, and DDL goes to a file, never to a database.
 
 ## From discovery to a reviewed schema
 
@@ -162,7 +163,7 @@ Working on this repo with an agent: it is agent-native. Canonical agent instruct
 
 ```
 skills/                  # distributed skills, one folder per skill (SKILL.md + evals/ + scripts/)
-assets/                  # icon, demo and illustrations with sources, sample project
+assets/                  # icon, demo with its source, sample project
 docs/                    # authoring guide, eval methodology, README standard, deployment
 scripts/                 # the gate: validator, eval scorer, live eval harness, self-checks
 skills.sh.json           # skills.sh repo-page customization (groupings)
