@@ -106,18 +106,24 @@ What the pack caught in the sample project ([all four files](assets/demo/discove
 
 Runs that passed, from the same one-line request with and without the skill:
 
-| Case | Without the skill | With `discovery` |
+| Model, round | Without the skill | With `discovery` |
 | --- | ---: | ---: |
 | Opus 5.5, round 1 | 18 of 20 | **20 of 20** |
 | Opus 5.5, round 2 | 14 of 20 | **20 of 20** |
 | Haiku 5.5, round 1 | 14 of 20 | **20 of 20** |
 | Haiku 5.5, round 2 | 15 of 20 | **20 of 20** |
 
-<sub>4 cases, 5 runs each per arm, graded by deterministic checks for facts planted in the fixtures · 2026-12-04, this repo's live harness on Claude Code 2.1.322 · every record, including the earlier rounds: <a href="skills/discovery/evals/evidence.jsonl">evals/evidence.jsonl</a> · method: <a href="docs/evals.md">docs/evals.md</a></sub>
+<sub>4 cases, 5 runs each per arm, graded by deterministic checks for facts planted in the fixtures · 2026-12-04, this repo's live harness on Claude Code 2.1.322 · every record, including the earlier rounds: <a href="skills/discovery/evals/evidence.jsonl">evals/evidence.jsonl</a>, where Haiku 5.5 appears under its alias <code>haiku</code> · method: <a href="docs/evals.md">docs/evals.md</a></sub>
 
-Round 1 on Opus 5.5 is no measured effect; the other three rounds say the skill helps. Round 2 followed the rewording of one query and one citation in a reference file. A strong model usually produces a complete data discovery from one line and sometimes returns a shallow one, missing thresholds, formula guards and key counts. The skill removes that variance.
+Round 1 on Opus 5.5 is no measured effect; the other three measurements say the skill helps. Round 2 followed the rewording of one query and one citation in a reference file. A strong model usually produces a complete data discovery from one line and sometimes returns a shallow one, missing thresholds, formula guards and key counts. The skill removes that variance.
 
-Routing, whether the skill is loaded when it should be, was judged on a sealed set of prompts the author never saw: it loaded on **8 of 8** prompts where it should and 0 of 8 where it should not, in all three measurements. The last was on 2026-12-05, after a schema-review skill moved from this repo to [Paldom/grill-my-schema](https://github.com/Paldom/grill-my-schema); on the 10 prompts used for tuning, that one missed 1.
+Routing, whether the skill is loaded when it should be, was judged on a sealed set of prompts the author never saw:
+
+| 8 of 8 | 0 of 8 |
+| :---: | :---: |
+| sealed prompts where it should load, and did | sealed prompts where it should not load, and did |
+
+All three measurements read the same. The last was on 2026-12-05, after a schema-review skill moved from this repo to [Paldom/grill-my-schema](https://github.com/Paldom/grill-my-schema); of the 10 tuning prompts where it should load, that one missed 1.
 
 These numbers describe two models, one harness and this repo's four cases.
 
